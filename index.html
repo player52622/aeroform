@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEROFORM — Майбутнє посуду в одній складці</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --surface: #161616;
+            --primary: #c1ff72;
+            --primary-dark: #a2db5a;
+            --text: #ffffff;
+            --text-dim: #a0a0a0;
+            --accent-gradient: linear-gradient(135deg, #c1ff72 0%, #00f2fe 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .brand {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+        }
+
+        /* --- Custom Cursor --- */
+        #cursor {
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: transform 0.1s;
+        }
+
+        /* --- Header & Nav --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 25px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .brand {
+            font-size: 1.8rem;
+            letter-spacing: -1px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--primary);
+            color: black;
+            font-size: 0.7rem;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        /* --- Hero --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 5%;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #0a0a0a 100%);
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 10vw, 8rem);
+            line-height: 0.8;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .hero p {
+            max-width: 600px;
+            color: var(--text-dim);
+            margin-bottom: 40px;
+            font-size: 1.2rem;
+        }
+
+        .btn-main {
+            padding: 20px 45px;
+            background: var(--primary);
+            color: black;
+            text-decoration: none;
+            border-radius: 0;
+            font-weight: 700;
+            text-transform: uppercase;
+            transition: 0.3s;
+            display: inline-block;
+            clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+        }
+
+        .btn-main:hover {
+            transform: scale(1.05) rotate(-2deg);
+            background: white;
+        }
+
+        /* --- Configurator --- */
+        .config-section {
+            padding: 100px 5%;
+            background: var(--surface);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+        }
+
+        .cup-preview {
+            height: 500px;
+            background: #222;
+            border-radius: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cup-model {
+            width: 150px;
+            height: 250px;
+            background: var(--primary);
+            border-radius: 20px 20px 60px 60px;
+            box-shadow: 0 0 50px rgba(193, 255, 114, 0.3);
+            transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .cup-model.collapsed {
+            height: 60px;
+            border-radius: 15px;
+        }
+
+        .color-dots {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .dot {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: 0.3s;
+        }
+
+        .dot.active { border-color: white; transform: scale(1.2); }
+
+        /* --- Calculator --- */
+        .eco-calc {
+            padding: 100px 5%;
+            text-align: center;
+        }
+
+        .calc-card {
+            background: #111;
+            padding: 50px;
+            border-radius: 30px;
+            max-width: 800px;
+            margin: 0 auto;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        input[type=range] {
+            width: 100%;
+            margin: 30px 0;
+            accent-color: var(--primary);
+        }
+
+        .calc-result {
+            font-size: 3rem;
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        /* --- FAQ --- */
+        .faq-section {
+            padding: 100px 5%;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .accordion-item {
+            background: var(--surface);
+            margin-bottom: 10px;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            padding: 25px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+        }
+
+        .accordion-content {
+            padding: 0 25px;
+            max-height: 0;
+            overflow: hidden;
+            transition: 0.3s ease-out;
+            color: var(--text-dim);
+        }
+
+        /* --- Toast Notification --- */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--primary);
+            color: black;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: bold;
+            transform: translateY(150%);
+            transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 2000;
+        }
+
+        footer {
+            padding: 100px 5% 50px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+        }
+
+        .footer-col h4 { margin-bottom: 20px; color: var(--primary); }
+        .footer-col p, .footer-col a { color: var(--text-dim); text-decoration: none; display: block; margin-bottom: 10px; }
+
+        @media (max-width: 768px) {
+            .config-section { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 3.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+    <div id="toast">Товар додано до кошика! 🛒</div>
+
+    <nav>
+        <div class="brand">AEROFORM</div>
+        <div class="nav-actions">
+            <a href="#calc" style="color: white; text-decoration: none; font-size: 0.9rem;">Еко-калькулятор</a>
+            <div class="cart-icon" onclick="toggleCart()">
+                <i data-lucide="shopping-bag"></i>
+                <span class="cart-count" id="cart-count">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1 id="hero-title">Стисни<br>Свій Світ.</h1>
+        <p>AEROFORM — це перша у світі чашка-трансформер з аеродинамічним дизайном та пам'яттю форми. Більше ніякого зайвого місця.</p>
+        <a href="#config" class="btn-main">Створити свою чашку</a>
+    </section>
+
+    <section class="config-section" id="config">
+        <div class="cup-preview">
+            <div class="cup-model" id="main-cup"></div>
+            <button class="btn-main" style="position: absolute; bottom: 20px;" onclick="toggleCollapse()">Трансформувати</button>
+        </div>
+        <div class="config-controls">
+            <h2 style="font-size: 3rem; margin-bottom: 20px;">ПЕРСОНАЛІЗАЦІЯ</h2>
+            <p>Виберіть колір вашого настрою та відчуйте матеріал майбутнього.</p>
+            
+            <div class="color-dots">
+                <div class="dot active" style="background: #c1ff72;" onclick="changeColor('#c1ff72', this)"></div>
+                <div class="dot" style="background: #ff7272;" onclick="changeColor('#ff7272', this)"></div>
+                <div class="dot" style="background: #729cff;" onclick="changeColor('#729cff', this)"></div>
+                <div class="dot" style="background: #ff72e5;" onclick="changeColor('#ff72e5', this)"></div>
+            </div>
+
+            <div style="margin: 40px 0;">
+                <h3 style="margin-bottom: 10px;">Об'єм: 450 мл</h3>
+                <p style="color: var(--text-dim);">У складеному стані: 50 мл (висота 5 см)</p>
+            </div>
+
+            <button class="btn-main" onclick="addToCart()">Додати в кошик — 850 грн</button>
+        </div>
+    </section>
+
+    <section class="eco-calc" id="calc">
+        <div class="calc-card">
+            <h2>Твій вклад у майбутнє</h2>
+            <p>Скільки чашок кави ти купуєш на тиждень?</p>
+            <input type="range" id="cups-range" min="1" max="30" value="7" oninput="updateCalc(this.value)">
+            <div class="calc-result"><span id="cups-val">7</span></div>
+            <p style="margin-top: 10px;">пластикових стаканів ти збережеш за <span id="time-frame" style="color: var(--primary);">рік</span></p>
+            <div id="eco-stats" style="margin-top: 30px; font-size: 1.2rem; color: var(--text-dim);">
+                Це приблизно <span style="color: white;">12.5 кг</span> пластику та <span style="color: white;">4 врятованих дерева</span>.
+            </div>
+        </div>
+    </section>
+
+    <section class="faq-section">
+        <h2 style="text-align: center; margin-bottom: 50px;">ПИТАННЯ ТА ВІДПОВІДІ</h2>
+        <div class="accordion">
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleFaq(this)">
+                    Чи тримає вона температуру? <i data-lucide="plus"></i>
+                </div>
+                <div class="accordion-content">
+                    <p style="padding-bottom: 20px;">Завдяки подвійним стінкам у розкладеному стані, AEROFORM тримає тепло до 2 годин, а холод — до 4 годин.</p>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleFaq(this)">
+                    Який матеріал використовується? <i data-lucide="plus"></i>
+                </div>
+                <div class="accordion-content">
+                    <p style="padding-bottom: 20px;">Ми використовуємо сертифікований харчовий платиновий силікон, який не містить BPA та інших токсичних речовин.</p>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleFaq(this)">
+                    Чи можна мити в посудомийці? <i data-lucide="plus"></i>
+                </div>
+                <div class="accordion-content">
+                    <p style="padding-bottom: 20px;">Так, чашка повністю розбирається і підходить для миття в посудомийній машині на будь-якому режимі.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-col">
+            <div class="brand">AEROFORM</div>
+            <p>Дизайн, що дихає. Продукти, що живуть.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Навігація</h4>
+            <a href="#">Головна</a>
+            <a href="#config">Магазин</a>
+            <a href="#calc">Екологія</a>
+        </div>
+        <div class="footer-col">
+            <h4>Контакти</h4>
+            <p>hello@aeroform.eco</p>
+            <p>Київ, вул. Екологічна, 101</p>
+        </div>
+        <div class="footer-col">
+            <h4>Підписка</h4>
+            <input type="text" placeholder="Твій email" style="background: transparent; border: 1px solid #333; padding: 10px; color: white; width: 100%;">
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        // Custom Cursor logic
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        // Configurator logic
+        function changeColor(color, el) {
+            document.querySelectorAll('.dot').forEach(d => d.classList.remove('active'));
+            el.classList.add('active');
+            const cup = document.getElementById('main-cup');
+            cup.style.backgroundColor = color;
+            cup.style.boxShadow = `0 0 50px ${color}44`;
+        }
+
+        function toggleCollapse() {
+            document.getElementById('main-cup').classList.toggle('collapsed');
+        }
+
+        // Eco Calculator logic
+        function updateCalc(val) {
+            document.getElementById('cups-val').innerText = val * 52; // cups per year
+            const weight = (val * 52 * 0.025).toFixed(1); // 25g per cup
+            const trees = Math.floor(val * 52 / 150);
+            document.getElementById('eco-stats').innerHTML = `Це приблизно <span style="color: white;">${weight} кг</span> пластику та <span style="color: white;">${trees} врятованих дерев</span>.`;
+        }
+
+        // Cart logic
+        let cartCount = 0;
+        function addToCart() {
+            cartCount++;
+            document.getElementById('cart-count').innerText = cartCount;
+            
+            const toast = document.getElementById('toast');
+            toast.style.transform = 'translateY(0)';
+            setTimeout(() => {
+                toast.style.transform = 'translateY(150%)';
+            }, 3000);
+        }
+
+        // FAQ logic
+        function toggleFaq(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('i');
+            
+            if (content.style.maxHeight) {
+                content.style.maxHeight = null;
+                header.parentElement.style.background = '#161616';
+            } else {
+                content.style.maxHeight = content.scrollHeight + "px";
+                header.parentElement.style.background = '#1a1a1a';
+            }
+        }
+
+        // Scroll animations
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            document.getElementById('hero-title').style.transform = `translateY(${scrolled * 0.1}px)`;
+        });
+    </script>
+</body>
+</html>
